@@ -50,7 +50,7 @@ if (mode === 'standalone') {
   const themeDir = join(gameDir, 'Resources', 'Yuris Echo Theme');
   const bg = readFileSync(join(themeDir, 'MainMenu', 'mainmenubg.png'));
   const w = bg.readUInt32BE(16), h = bg.readUInt32BE(20);
-  if (w !== 1280 || h !== 720) fail(`mainmenubg is ${w}x${h}, expected 1280x720`);
+  if (w !== 1366 || h !== 768) fail(`mainmenubg is ${w}x${h}, expected 1366x768`);
   const ini = readFileSync(join(themeDir, 'MainMenu.ini'), 'utf8');
   if (!ini.includes('Visible=False')) fail('MainMenu.ini does not hide lblVersionLabel');
   const dta = readFileSync(join(themeDir, 'DTACnCNetClient.ini'), 'utf8');
