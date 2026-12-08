@@ -1,5 +1,5 @@
 // Verifies the standalone Yuri's Echo client build deployed in the game folder.
-// Usage: node tools/verify-standalone.mjs <standalone|stock|log>
+// Usage: node tools/verify-standalone.mjs <standalone|stock|log|theme|root>
 // Env:   YURIS_ECHO_GAME_DIR overrides the game folder (default below).
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,7 +60,23 @@ if (mode === 'standalone') {
   const stock = join(gameDir, 'Resources', 'Yuri Theme', 'MainMenu', 'button.png');
   if (hash(themed) === hash(stock)) fail('theme button.png is identical to stock (not recolored)');
   console.log('theme verification passed');
+} else if (mode === 'root') {
+  const { createHash } = await import('node:crypto');
+  const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+  const rootExe = join(gameDir, "Yuri's Echo.exe");
+  const launcher = join(gameDir, 'CnCNetYRLauncher.exe');
+  const backup = join(gameDir, '_backup_wpf_yuri_echo_20261208', "Yuri's Echo.exe");
+  if (!existsSync(rootExe)) fail('root Yuri\'s Echo.exe missing');
+  if (!existsSync(launcher)) fail('CnCNetYRLauncher.exe missing');
+  if (!existsSync(backup)) fail('WPF backup missing (original Yuri\'s Echo.exe not preserved)');
+  if (hash(rootExe) !== hash(launcher)) fail('root Yuri\'s Echo.exe is not a copy of CnCNetYRLauncher.exe');
+  const rootBuf = readFileSync(rootExe);
+  if (!rootBuf.includes(Buffer.from('clientdx', 'utf16le'))) fail('root Yuri\'s Echo.exe lacks clientdx stub reference');
+  const backupBuf = readFileSync(backup);
+  if (hash(backup) === hash(rootExe)) fail('WPF backup is identical to the new root exe (original lost?)');
+  if (backupBuf.includes(Buffer.from('clientdx', 'utf16le'))) fail('WPF backup unexpectedly contains clientdx reference (not the WPF original)');
+  console.log('root verification passed');
 } else {
-  console.error('usage: node tools/verify-standalone.mjs <standalone|stock|log|theme>');
+  console.error('usage: node tools/verify-standalone.mjs <standalone|stock|log|theme|root>');
   process.exit(2);
 }
