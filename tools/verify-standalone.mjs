@@ -45,7 +45,22 @@ if (mode === 'standalone') {
   if (!log.includes('Update gate: mirrors=')) fail('no Update gate line from latest launch');
   if (!log.includes('CheckForUpdates=False')) fail('latest launch did not see updates disabled');
   console.log('log verification passed');
+} else if (mode === 'theme') {
+  const { createHash } = await import('node:crypto');
+  const themeDir = join(gameDir, 'Resources', 'Yuris Echo Theme');
+  const bg = readFileSync(join(themeDir, 'MainMenu', 'mainmenubg.png'));
+  const w = bg.readUInt32BE(16), h = bg.readUInt32BE(20);
+  if (w !== 1280 || h !== 720) fail(`mainmenubg is ${w}x${h}, expected 1280x720`);
+  const ini = readFileSync(join(themeDir, 'MainMenu.ini'), 'utf8');
+  if (!ini.includes('Visible=False')) fail('MainMenu.ini does not hide lblVersionLabel');
+  const dta = readFileSync(join(themeDir, 'DTACnCNetClient.ini'), 'utf8');
+  if (!dta.includes('UILabelColor=201,204,211')) fail('DTACnCNetClient.ini UI label color is not the WPF TextPrimary grey');
+  const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+  const themed = join(themeDir, 'MainMenu', 'button.png');
+  const stock = join(gameDir, 'Resources', 'Yuri Theme', 'MainMenu', 'button.png');
+  if (hash(themed) === hash(stock)) fail('theme button.png is identical to stock (not recolored)');
+  console.log('theme verification passed');
 } else {
-  console.error('usage: node tools/verify-standalone.mjs <standalone|stock|log>');
+  console.error('usage: node tools/verify-standalone.mjs <standalone|stock|log|theme>');
   process.exit(2);
 }
