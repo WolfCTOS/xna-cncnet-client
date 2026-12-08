@@ -9,8 +9,9 @@ folder only carries the files that differ.
 1. Copy the game's stock `Resources\Yuri Theme\` folder to
    `Resources\Yuris Echo Theme\`.
 2. Copy `MainMenu\mainmenubg.png` from this folder over the same path in the
-   new theme folder (stock Yuri artwork, darkened to match the Yuri's Echo
-   WPF launcher palette; keep it at the native 800x600 size).
+   new theme folder (stock Yuri artwork with a slight saturation/contrast
+   grade, kept vivid at the native 800x600 size). All other textures are the
+   stock Yuri Theme ones, copied unchanged in step 1.
 3. Register the theme in `Resources\ClientDefinitions.ini`:
 
    ```ini
