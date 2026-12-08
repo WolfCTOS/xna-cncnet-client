@@ -682,6 +682,7 @@ namespace DTAClient.DXGUI.Generic
         {
             Logger.Log("Main menu post-initialization started.");
             Logger.Log($"Update gate: ModMode={ClientConfiguration.Instance.ModMode}");
+            btnCnCNet.Enabled = false;
 
             // Yuri's Echo fork: updates are disabled in this build, so the
             // version/update links are detached unconditionally (later

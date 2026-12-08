@@ -24,10 +24,19 @@ namespace ClientGUI
             }
         }
 
+        private bool _textAlignLeft;
+
         public XNAClientButton(WindowManager windowManager) : base(windowManager)
         {
             FontIndex = 1;
             Height = UIDesignConstants.BUTTON_HEIGHT;
+        }
+
+        protected override void OnClientRectangleUpdated()
+        {
+            base.OnClientRectangleUpdated();
+            if (_textAlignLeft)
+                TextXPosition = 16;
         }
 
         public override void Initialize()
@@ -44,6 +53,9 @@ namespace ClientGUI
                 HoverSoundEffect = new EnhancedSoundEffect("button.wav");
 
             base.Initialize();
+
+            if (_textAlignLeft)
+                TextXPosition = 16;
 
             if (Width == 0)
                 Width = IdleTexture.Width;
@@ -62,6 +74,13 @@ namespace ClientGUI
             else if (key == "ToolTip")
             {
                 ToolTipText = value.FromIniString();
+                return;
+            }
+            else if (key == "TextAlign")
+            {
+                _textAlignLeft = value.Equals("LEFT", StringComparison.OrdinalIgnoreCase);
+                if (_textAlignLeft)
+                    TextXPosition = 16;
                 return;
             }
 
