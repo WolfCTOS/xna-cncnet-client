@@ -1,6 +1,8 @@
 #nullable enable
 
 using System;
+using System.IO;
+using System.Linq;
 using System.Threading;
 
 using ClientCore.INIProcessing;
@@ -22,9 +24,14 @@ public sealed class SpawnerGameLauncher : IGameLauncher
         if (!WaitForPreprocessor())
             return LaunchResult.Failed(LaunchFailureReason.PreprocessingIncomplete);
 
+        EnsureCnCNetFont();
         WriteSpawnFiles(request);
 
-        return GameProcessHost.Start(request);
+        var startedAt = DateTime.UtcNow;
+        var result = GameProcessHost.Start(request);
+        if (result.Succeeded)
+            LuaApiInjector.QueueInjection(startedAt);
+        return result;
     }
 
     /// <summary>
@@ -45,6 +52,33 @@ public sealed class SpawnerGameLauncher : IGameLauncher
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Mirrors the current game.fnt into cncnet.fnt before a spawn launch.
+    /// CnCNet-Spawner patches the game's font filename from GAME.FNT to
+    /// cncnet.fnt; with no cncnet.fnt present the spawned game falls back to a
+    /// Latin font and non-Latin (e.g. Russian CP1251) text renders as mojibake.
+    /// A no-op on stock installs whose cncnet.fnt already matches game.fnt.
+    /// </summary>
+    private static void EnsureCnCNetFont()
+    {
+        try
+        {
+            string source = SafePath.CombineFilePath(ProgramConstants.GamePath, "game.fnt");
+            string target = SafePath.CombineFilePath(ProgramConstants.GamePath, "cncnet.fnt");
+            if (!File.Exists(source))
+                return;
+            if (!File.Exists(target) || !File.ReadAllBytes(source).SequenceEqual(File.ReadAllBytes(target)))
+            {
+                File.Copy(source, target, true);
+                Logger.Log("cncnet.fnt synced from game.fnt for spawn font loading");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Log("Could not sync cncnet.fnt from game.fnt: " + ex.Message);
+        }
     }
 
     private static void WriteSpawnFiles(LaunchRequest request)

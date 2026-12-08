@@ -1,0 +1,31 @@
+# Yuris Echo Theme (prototype overlay)
+
+Theme overlay for the Yuri's Echo fork of the CnCNet client. The full theme
+is based on the stock Yuri Theme shipped with CnCNet Yuri's Revenge; this
+folder only carries the files that differ.
+
+## Install
+
+1. Copy the game's stock `Resources\Yuri Theme\` folder to
+   `Resources\Yuris Echo Theme\`.
+2. Copy `MainMenu\mainmenubg.png` from this folder over the same path in the
+   new theme folder (dark gradient background matching the Yuri's Echo
+   WPF launcher palette).
+3. Register the theme in `Resources\ClientDefinitions.ini`:
+
+   ```ini
+   [Themes]
+   3=Yuris Echo Theme,Yuris Echo Theme\
+   ```
+
+4. In the client: Options -> Theme -> Yuris Echo Theme.
+
+## Code changes in this fork
+
+- `ClientCore/Launch/Spawner/SpawnerGameLauncher.cs`: mirrors `game.fnt`
+  into `cncnet.fnt` before spawn launches (the spawner patches the font
+  filename to `cncnet.fnt`; without the file Russian text renders as
+  mojibake) and queues LuaAPI injection after a successful spawn start.
+- `ClientCore/Launch/Spawner/LuaApiInjector.cs`: remote-LoadLibrary
+  injector for `LuaAPI.dll` (no-op when the file is absent, e.g. stock
+  CnCNet installs). Ported from Yuri's Echo's own injector.
