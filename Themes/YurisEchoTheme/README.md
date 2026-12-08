@@ -20,6 +20,9 @@ folder only carries the files that differ.
 
 4. In the client: Options -> Theme -> Yuris Echo Theme.
 
+   `MainMenu.ini` also sets `Visible=False` for `lblVersionLabel` so the
+   "Client Version:" caption never shows next to the (removed) version link.
+
 ## Code changes in this fork
 
 - `ClientCore/Launch/Spawner/SpawnerGameLauncher.cs`: mirrors `game.fnt`
@@ -29,3 +32,9 @@ folder only carries the files that differ.
 - `ClientCore/Launch/Spawner/LuaApiInjector.cs`: remote-LoadLibrary
   injector for `LuaAPI.dll` (no-op when the file is absent, e.g. stock
   CnCNet installs). Ported from Yuri's Echo's own injector.
+- Client updates are disabled (`UserINISettings` default
+  `CheckforUpdates=false`, automatic menu checks gated off, version/update
+  links removed from the main menu) so the updater can never overwrite this
+  local build. Deploy the net48 build (`Resources\clientdx.exe` +
+  `Resources\Binaries\`); the NET8 build in `BinariesNET8\` is not what the
+  launcher stub starts on this install.

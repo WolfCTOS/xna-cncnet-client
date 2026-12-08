@@ -178,7 +178,9 @@ namespace ClientCore
             TunnelMode = new IntSetting(iniFile, MULTIPLAYER, "TunnelMode", 1);
             EnableP2P = new BoolSetting(iniFile, MULTIPLAYER, "EnableP2P", false);
 
-            CheckForUpdates = new BoolSetting(iniFile, OPTIONS, "CheckforUpdates", true);
+            // Yuri's Echo fork: updates are disabled by default so a stale
+            // update channel can never overwrite this local build.
+            CheckForUpdates = new BoolSetting(iniFile, OPTIONS, "CheckforUpdates", false);
 
             PrivacyPolicyAccepted = new BoolSetting(iniFile, OPTIONS, "PrivacyPolicyAccepted", false);
             IsFirstRun = new BoolSetting(iniFile, OPTIONS, "IsFirstRun", true);

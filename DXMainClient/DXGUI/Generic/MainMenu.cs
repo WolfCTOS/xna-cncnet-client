@@ -290,8 +290,9 @@ namespace DTAClient.DXGUI.Generic
             {
                 // ModMode disables version tracking and the updater if it's enabled
 
-                AddChild(lblVersion);
-                AddChild(lblUpdateStatus);
+                // Yuri's Echo fork: updates are disabled, so the version/update
+                // links are never added to the window (later initialization and
+                // translation passes cannot resurrect them).
 
                 Updater.FileIdentifiersUpdated += Updater_FileIdentifiersUpdated;
                 Updater.OnCustomComponentsOutdated += Updater_OnCustomComponentsOutdated;
@@ -680,6 +681,15 @@ namespace DTAClient.DXGUI.Generic
         public void PostInit()
         {
             Logger.Log("Main menu post-initialization started.");
+            Logger.Log($"Update gate: ModMode={ClientConfiguration.Instance.ModMode}");
+
+            // Yuri's Echo fork: updates are disabled in this build, so the
+            // version/update links are detached unconditionally (later
+            // initialization/translation passes must not resurrect them).
+            lblUpdateStatus.Visible = false;
+            lblVersion.Visible = false;
+            RemoveChild(lblUpdateStatus);
+            RemoveChild(lblVersion);
 
             foreach (XNAControl control in new XNAControl[]
             {
@@ -738,6 +748,15 @@ namespace DTAClient.DXGUI.Generic
 
             if (!ClientConfiguration.Instance.ModMode)
             {
+                Logger.Log($"Update gate: mirrors={Updater.UpdateMirrors.Count}, CheckForUpdates={UserINISettings.Instance.CheckForUpdates.Value}");
+                // Updates are disabled in this build: detach the version/update
+                // links instead of only hiding them, so later initialization or
+                // translation passes cannot resurrect them.
+                lblUpdateStatus.Visible = false;
+                lblVersion.Visible = false;
+                RemoveChild(lblUpdateStatus);
+                RemoveChild(lblVersion);
+
                 if (Updater.UpdateMirrors.Count < 1)
                 {
                     lblUpdateStatus.Text = "No update download mirrors available.".L10N("Client:Main:NoUpdateMirrorsAvailable");
@@ -749,7 +768,11 @@ namespace DTAClient.DXGUI.Generic
                 }
                 else
                 {
-                    lblUpdateStatus.Text = "Click to check for updates.".L10N("Client:Main:ClickToCheckUpdate");
+                    // Updates are disabled in this build: hide the version/update
+                    // links instead of inviting a check that will never run
+                    // (the translation applier would overwrite the label text).
+                    lblUpdateStatus.Visible = false;
+                    lblVersion.Visible = false;
                 }
             }
 
@@ -905,6 +928,11 @@ namespace DTAClient.DXGUI.Generic
         /// </summary>
         private void CheckForUpdates()
         {
+            // Yuri's Echo fork: automatic update checks are disabled so the
+            // client updater never overwrites this local build.
+            Logger.Log("Update checks are disabled in this build.");
+            return;
+
             if (Updater.UpdateMirrors.Count < 1)
                 return;
 
@@ -1223,6 +1251,14 @@ namespace DTAClient.DXGUI.Generic
 
                 if ((DateTime.Now - lastUpdateCheckTime) > TimeSpan.FromSeconds(UPDATE_RE_CHECK_THRESHOLD))
                     CheckForUpdates();
+            }
+            else if (!ClientConfiguration.Instance.ModMode)
+            {
+                // Updates disabled in this build: keep the version/update links
+                // hidden (initialization and translation application run before
+                // SwitchOn and would otherwise resurrect their default texts).
+                lblUpdateStatus.Visible = false;
+                lblVersion.Visible = false;
             }
         }
 
